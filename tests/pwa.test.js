@@ -73,8 +73,11 @@ test('emissão em lote também gera e baixa os PDFs',async()=>{
   assert.match(source,/aparecem somente na lista abaixo/);
   assert.match(source,/document\.createElement\('dialog'\)/);
   assert.match(source,/dialog\.showModal\(\)/);
+  assert.match(source,/querySelector\('#cancel-invoice'\)\?\.remove\(\)/);
   assert.match(styles,/\.invoice-detail-dialog/);
   assert.match(styles,/margin:auto 0 0/);
+  assert.match(styles,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+  assert.match(styles,/\.share-buttons \.danger-button\{grid-column:1\/-1/);
 });
 
 test('menu móvel prioriza resumo, cadastro mensal, faturas e mais',async()=>{
