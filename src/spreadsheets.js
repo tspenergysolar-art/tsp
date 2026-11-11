@@ -164,7 +164,7 @@ export function consumptionExportRows(records) {
       item.measuredConsumption,
       item.saleTariff || 0.918954,
       item.demandCharge || 208.76,
-      item.proportionalPercent ?? 20,
+      item.adjustmentPercent || 20,
       item.sourceInvoiceTotal || 0,
       item.solarCreditDiscount || 0,
       item.publicLighting,

@@ -895,10 +895,9 @@ export function cpflFieldsToDraft(
   draft.currentReading = 0;
   draft.saleTariff = Number(saleTariff) || DEFAULT_TSP_TARIFF;
   draft.demandCharge = Number(demandCharge) || DEFAULT_DEMAND_SHARE;
-  draft.proportionalPercent = Number(proportionalPercent);
+  draft.adjustmentPercent = Number(proportionalPercent) || 20;
   draft.sourceInvoiceTotal = Number(summary.distributorInvoiceTotal || 0);
   draft.solarCreditDiscount = Math.max(0, Number(solarDiscount) || 0);
-  draft.adjustmentPercent = 0;
   draft.operations = operations.map((item) => {
     const consumption = /^Consumo Ponta\b.*TUSD/i.test(item.description),
       demand = /^Demanda \[kW\]/i.test(item.description),

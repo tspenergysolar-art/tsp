@@ -89,7 +89,7 @@ export const consumptionColumns = [
     ["demanda fixa", "demanda tsp"],
   ],
   [
-    "proportionalPercent",
+    "adjustmentPercent",
     "Percentual proporcional — Uso do sistema + Demanda (%)",
     ["percentual proporcional", "rateio uso sistema demanda"],
   ],
@@ -277,13 +277,12 @@ export function consumptionFromMapped(raw) {
       raw.demandCharge === "" || raw.demandCharge === undefined
         ? 208.76
         : decimalValue(raw.demandCharge),
-    proportionalPercent:
-      raw.proportionalPercent === "" ||
-      raw.proportionalPercent === undefined
+    adjustmentPercent:
+      raw.adjustmentPercent === "" ||
+      raw.adjustmentPercent === undefined
         ? 20
-        : decimalValue(raw.proportionalPercent),
+        : decimalValue(raw.adjustmentPercent),
     sourceInvoiceTotal: decimalValue(raw.sourceInvoiceTotal),
-    adjustmentPercent: 0,
     operations: operationValue(raw.operations),
     tusdConsumption: 0,
     teConsumption: 0,

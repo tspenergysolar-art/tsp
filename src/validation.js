@@ -61,7 +61,6 @@ export const consumptionFields = [
   "injectedEnergy",
   "saleTariff",
   "demandCharge",
-  "proportionalPercent",
   "sourceInvoiceTotal",
   "adjustmentPercent",
   "operations",
@@ -277,9 +276,7 @@ export function normalizeConsumption(raw) {
     }
     result[key] = textKeys.includes(key)
       ? String(raw[key] ?? "").trim()
-      : Number(
-          raw[key] ?? (key === "proportionalPercent" ? 20 : 0),
-        );
+      : Number(raw[key] ?? 0);
   }
   return result;
 }
@@ -338,16 +335,10 @@ export function validateConsumption(value) {
       throw new Error("Os valores do consumo não podem ser negativos.");
   if (
     !Number.isFinite(value.adjustmentPercent) ||
-    value.adjustmentPercent < -100 ||
-    value.adjustmentPercent > 1000
+    value.adjustmentPercent <= 0 ||
+    value.adjustmentPercent > 100
   )
-    throw new Error("O ajuste TSP deve ficar entre -100% e 1.000%.");
-  if (
-    !Number.isFinite(value.proportionalPercent) ||
-    value.proportionalPercent < 0 ||
-    value.proportionalPercent > 100
-  )
-    throw new Error("O percentual proporcional deve ficar entre 0% e 100%.");
+    throw new Error("O percentual proporcional deve ser maior que 0% e no máximo 100%.");
   if (!Array.isArray(value.operations) || value.operations.length > 30)
     throw new Error("A lista de operações possui itens demais.");
   for (const item of value.operations) {

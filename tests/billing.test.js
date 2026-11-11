@@ -137,10 +137,9 @@ test("usa tarifa fixa e cobra 20% da distribuição e da demanda", () => {
     ...consumption,
     saleTariff: 0.918954,
     demandCharge: 208.76,
-    proportionalPercent: 20,
     sourceInvoiceTotal: 1572.85,
     solarCreditDiscount: 1026.46,
-    adjustmentPercent: 0,
+    adjustmentPercent: 20,
     publicLighting: 20.42,
     operations: [
       {
@@ -240,9 +239,9 @@ test("usa tarifa fixa e cobra 20% da distribuição e da demanda", () => {
   assert.equal(result.items.at(-1).affectsTotal, true);
   assert.equal(result.sourceInvoiceTotal, 1572.85);
   assert.equal(result.sourceSubtotal, 1552.43);
-  assert.equal(result.formulaVersion, 7);
+  assert.equal(result.formulaVersion, 6);
   const changedShare = calculateInvoice(
-    { ...monthly, proportionalPercent: 35 },
+    { ...monthly, adjustmentPercent: 35 },
     client,
     emptyBillingSettings(),
   );

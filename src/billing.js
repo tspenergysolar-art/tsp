@@ -49,8 +49,8 @@ export function calculateInvoice(consumption, client, settings, override = "") {
         consumption.saleTariff || client.saleTariffDefault || 0.918954,
       ),
       proportionalPercent = Number(
-        consumption.proportionalPercent ?? DEFAULT_PROPORTIONAL_PERCENT,
-      ),
+        consumption.proportionalPercent ?? consumption.adjustmentPercent,
+      ) || DEFAULT_PROPORTIONAL_PERCENT,
       classify = (description) =>
         /^Consumo Ponta\b.*TUSD/i.test(description)
           ? "CONSUMO_PONTA"
@@ -208,7 +208,7 @@ export function calculateInvoice(consumption, client, settings, override = "") {
       sourceInvoiceTotal: sourceTotal,
       sourceSubtotal,
       hiddenBase,
-      formulaVersion: 7,
+      formulaVersion: 6,
     };
   }
   const monthlyRate = Number(consumption.saleTariff || 0);

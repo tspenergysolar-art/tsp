@@ -76,9 +76,8 @@ const emptyConsumption = {
   injectedEnergy: 0,
   saleTariff: DEFAULT_TSP_TARIFF,
   demandCharge: DEFAULT_DEMAND_SHARE,
-  proportionalPercent: DEFAULT_PROPORTIONAL_PERCENT,
   sourceInvoiceTotal: 0,
-  adjustmentPercent: 0,
+  adjustmentPercent: DEFAULT_PROPORTIONAL_PERCENT,
   operations: [],
   tusdConsumption: 0,
   teConsumption: 0,
@@ -661,7 +660,7 @@ async function renderConsumption(
     saleTariff: Number(selected?.saleTariffDefault) || DEFAULT_TSP_TARIFF,
     demandCharge: Number(selected?.demandCharge) || DEFAULT_DEMAND_SHARE,
     solarCreditDiscount: Number(selected?.solarDiscountDefault) || 0,
-    adjustmentPercent: 0,
+    adjustmentPercent: DEFAULT_PROPORTIONAL_PERCENT,
     ...(editing || {}),
     ...(draft || {}),
   };
@@ -672,7 +671,7 @@ async function renderConsumption(
   if (demandField) {
     demandField.insertAdjacentHTML(
       "afterend",
-      `<input name="demandCharge" type="hidden" value="${e(value.demandCharge)}"><div class="field sale-tariff-field proportional-share-field"><span>Percentual proporcional — Uso do sistema + Demanda <b>%</b></span><input name="proportionalPercent" aria-label="Percentual proporcional" type="number" min="0" max="100" step="0.01" value="${e(value.proportionalPercent ?? DEFAULT_PROPORTIONAL_PERCENT)}" required><small>Aplicado separadamente sobre o valor original de cada item da CPFL.</small></div>`,
+      `<input name="demandCharge" type="hidden" value="${e(value.demandCharge)}"><div class="field sale-tariff-field proportional-share-field"><span>Percentual proporcional — Uso do sistema + Demanda <b>%</b></span><input name="adjustmentPercent" aria-label="Percentual proporcional" type="number" min="0.01" max="100" step="0.01" value="${e(value.adjustmentPercent || DEFAULT_PROPORTIONAL_PERCENT)}" required><small>Aplicado separadamente sobre o valor original de cada item da CPFL.</small></div>`,
     );
     demandField.remove();
   }
@@ -701,7 +700,7 @@ async function renderConsumption(
   const calc = () => {
       const tariff = Number(form.elements.saleTariff.value || 0),
         demand = Number(form.elements.demandCharge.value || 0),
-        proportionalPercent = Number(form.elements.proportionalPercent.value),
+        proportionalPercent = Number(form.elements.adjustmentPercent.value),
         discount = Number(form.elements.solarCreditDiscount.value || 0),
         operations = readOperationRows(container),
         sourceTotal = Number(form.elements.sourceInvoiceTotal.value || 0),
@@ -716,7 +715,7 @@ async function renderConsumption(
             operations,
             saleTariff: tariff,
             demandCharge: demand,
-            proportionalPercent,
+            adjustmentPercent: proportionalPercent,
             solarCreditDiscount: discount,
             sourceInvoiceTotal: sourceTotal,
             publicLighting,
@@ -758,7 +757,7 @@ async function renderConsumption(
     "solarCreditDiscount",
     "sourceInvoiceTotal",
     "publicLighting",
-    "proportionalPercent",
+    "adjustmentPercent",
   ].forEach((name) =>
     form.elements[name].addEventListener("input", calc),
   );
