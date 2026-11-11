@@ -89,6 +89,11 @@ export const consumptionColumns = [
     ["demanda fixa", "demanda tsp"],
   ],
   [
+    "proportionalPercent",
+    "Percentual proporcional — Uso do sistema + Demanda (%)",
+    ["percentual proporcional", "rateio uso sistema demanda"],
+  ],
+  [
     "sourceInvoiceTotal",
     "Total completo da conta CPFL (R$)",
     ["total conta cpfl", "total completo cpfl"],
@@ -272,6 +277,11 @@ export function consumptionFromMapped(raw) {
       raw.demandCharge === "" || raw.demandCharge === undefined
         ? 208.76
         : decimalValue(raw.demandCharge),
+    proportionalPercent:
+      raw.proportionalPercent === "" ||
+      raw.proportionalPercent === undefined
+        ? 20
+        : decimalValue(raw.proportionalPercent),
     sourceInvoiceTotal: decimalValue(raw.sourceInvoiceTotal),
     adjustmentPercent: 0,
     operations: operationValue(raw.operations),

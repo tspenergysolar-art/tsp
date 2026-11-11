@@ -124,6 +124,7 @@ function consumptionData(revision = 1, versionId = "usage-version-0000000001") {
     injectedEnergy: 0,
     saleTariff: 0.918954,
     demandCharge: 208.76,
+    proportionalPercent: 20,
     sourceInvoiceTotal: 0,
     adjustmentPercent: 0,
     operations: [],
@@ -439,12 +440,12 @@ test("fatura exige origens válidas, permite cancelamento auditado e exclusão p
   );
   await assertSucceeds(deleteDoc(doc(db, "invoices", invoice.id)));
 });
-test("fatura aceita a fórmula atual versão 6", async () => {
+test("fatura aceita a fórmula atual versão 7", async () => {
   const db = admin();
   await persist(db);
   await persistClient(db);
   await persistConsumption(db);
-  const invoice = { ...invoiceData(), formulaVersion: 6 };
+  const invoice = { ...invoiceData(), formulaVersion: 7 };
   await assertSucceeds(setDoc(doc(db, "invoices", invoice.id), invoice));
 });
 test("fatura não pode apontar para consumo inexistente", async () => {

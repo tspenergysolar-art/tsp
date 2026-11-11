@@ -132,11 +132,12 @@ test("total manual é identificado e snapshot limita histórico a seis meses", (
   assert.equal(invoice.companyVersionId, "company-version");
   assert.equal(invoice.client.name, "Cliente");
 });
-test("usa tarifa fixa no Consumo Ponta, demanda fixa e desconto em reais", () => {
+test("usa tarifa fixa e cobra 20% da distribuição e da demanda", () => {
   const monthly = {
     ...consumption,
     saleTariff: 0.918954,
     demandCharge: 208.76,
+    proportionalPercent: 20,
     sourceInvoiceTotal: 1572.85,
     solarCreditDiscount: 1026.46,
     adjustmentPercent: 0,
@@ -210,32 +211,54 @@ test("usa tarifa fixa no Consumo Ponta, demanda fixa e desconto em reais", () =>
     ],
   };
   const result = calculateInvoice(monthly, client, emptyBillingSettings());
-  assert.equal(result.operationBase, 4880.96);
+  assert.equal(result.operationBase, 4513.85);
   assert.equal(result.adjustmentPercent, 0);
   assert.equal(result.adjustmentValue, -1026.46);
-  assert.equal(result.total, 3874.92);
+  assert.equal(result.total, 3507.81);
   assert.equal(result.items[0].code, "CONSUMO_PONTA");
   assert.equal(result.items[0].description, "Consumo Ponta + Fora Ponta [kWh]");
   assert.equal(result.items[0].quantity, 5159.3546);
   assert.equal(result.items[0].value, 4741.21);
   assert.equal(result.items[0].taxedTariff, 0.918954);
-  assert.equal(
-    result.items.find((item) => item.code === "DEMANDA").value,
-    208.76,
+  const distribution = result.items.find(
+    (item) => item.code === "SIST_DISTR_GERACAO",
   );
+  assert.equal(distribution.value, 65.34);
+  assert.match(distribution.description, /proporcional 20%/i);
+  const demand = result.items.find((item) => item.code === "DEMANDA");
+  assert.equal(demand.value, 103.01);
+  assert.match(demand.description, /proporcional 20%/i);
   assert.equal(
     result.items.find((item) => item.code === "DESCONTO_TSP").value,
     -1026.46,
   );
   assert.equal(
     result.items.find((item) => item.code === "SUBTOTAL").value,
-    3854.5,
+    3487.39,
   );
   assert.equal(result.items.at(-1).value, 20.42);
   assert.equal(result.items.at(-1).affectsTotal, true);
   assert.equal(result.sourceInvoiceTotal, 1572.85);
   assert.equal(result.sourceSubtotal, 1552.43);
-  assert.equal(result.formulaVersion, 6);
+  assert.equal(result.formulaVersion, 7);
+  const changedShare = calculateInvoice(
+    { ...monthly, proportionalPercent: 35 },
+    client,
+    emptyBillingSettings(),
+  );
+  assert.equal(
+    changedShare.items.find((item) => item.code === "SIST_DISTR_GERACAO")
+      .value,
+    114.34,
+  );
+  assert.equal(
+    changedShare.items.find((item) => item.code === "DEMANDA").value,
+    180.27,
+  );
+  assert.match(
+    changedShare.items.find((item) => item.code === "DEMANDA").description,
+    /proporcional 35%/i,
+  );
 });
 test("desconto em reais não transforma o total em valor negativo", () => {
   const monthly = {

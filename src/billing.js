@@ -10,6 +10,7 @@ export const emptyBillingSettings = () => ({
 
 const round = (value, digits = 2) =>
   Number((Number(value) || 0).toFixed(digits));
+export const DEFAULT_PROPORTIONAL_PERCENT = 20;
 export function normalizeBillingSettings(raw = {}) {
   const result = emptyBillingSettings();
   result.useClientTariff =
@@ -47,6 +48,9 @@ export function calculateInvoice(consumption, client, settings, override = "") {
     const saleTariff = Number(
         consumption.saleTariff || client.saleTariffDefault || 0.918954,
       ),
+      proportionalPercent = Number(
+        consumption.proportionalPercent ?? DEFAULT_PROPORTIONAL_PERCENT,
+      ),
       classify = (description) =>
         /^Consumo Ponta\b.*TUSD/i.test(description)
           ? "CONSUMO_PONTA"
@@ -68,12 +72,6 @@ export function calculateInvoice(consumption, client, settings, override = "") {
         ["CONSUMO_PONTA", "CONSUMO_FORA_PONTA"].includes(
           classify(String(item.description)),
         ),
-      ),
-      demandSource = allOperations.find(
-        (item) => classify(String(item.description)) === "DEMANDA",
-      ),
-      demandCharge = Number(
-        consumption.demandCharge ?? client.demandCharge ?? 208.76,
       ),
       publicLighting = round(consumption.publicLighting),
       sourceTotal = round(
@@ -99,6 +97,17 @@ export function calculateInvoice(consumption, client, settings, override = "") {
           classify(String(item.description)),
         ),
       );
+    if (
+      !Number.isFinite(proportionalPercent) ||
+      proportionalPercent < 0 ||
+      proportionalPercent > 100
+    )
+      throw new Error("O percentual proporcional deve ficar entre 0% e 100%.");
+    const proportionalShare = proportionalPercent / 100,
+      proportionalLabel = String(round(proportionalPercent, 2)).replace(
+        ".",
+        ",",
+      );
     const operations = selectedOperations
       .filter(
         (item) =>
@@ -109,19 +118,22 @@ export function calculateInvoice(consumption, client, settings, override = "") {
       .map((item, index) => {
         const description = String(item.description).trim(),
           code = classify(description) || `CPFL_OP_${index + 1}`,
-          quantity = Number(item.quantity || 0);
+          quantity = Number(item.quantity || 0),
+          proportional = ["SIST_DISTR_GERACAO", "DEMANDA"].includes(code);
         return {
           code,
-          description,
+          description: proportional
+            ? `${description} (proporcional ${proportionalLabel}%)`
+            : description,
           quantity,
           unit: String(item.unit || ""),
           aneelTariff: Number(item.aneelTariff || 0),
           taxedTariff: Number(item.taxedTariff || 0),
           rate: Number(item.taxedTariff || 0),
           value:
-            code === "DEMANDA"
-                ? round(demandCharge)
-                : round(item.value),
+            proportional
+              ? round(Number(item.value || 0) * proportionalShare)
+              : round(item.value),
         };
       });
     if (energyVisible && consumptionSources.length)
@@ -196,7 +208,7 @@ export function calculateInvoice(consumption, client, settings, override = "") {
       sourceInvoiceTotal: sourceTotal,
       sourceSubtotal,
       hiddenBase,
-      formulaVersion: 6,
+      formulaVersion: 7,
     };
   }
   const monthlyRate = Number(consumption.saleTariff || 0);

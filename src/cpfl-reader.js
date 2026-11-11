@@ -884,6 +884,7 @@ export function cpflFieldsToDraft(
   demandCharge = DEFAULT_DEMAND_SHARE,
   solarDiscount = 0,
   summary = {},
+  proportionalPercent = 20,
 ) {
   const draft = {};
   for (const item of fields)
@@ -894,6 +895,7 @@ export function cpflFieldsToDraft(
   draft.currentReading = 0;
   draft.saleTariff = Number(saleTariff) || DEFAULT_TSP_TARIFF;
   draft.demandCharge = Number(demandCharge) || DEFAULT_DEMAND_SHARE;
+  draft.proportionalPercent = Number(proportionalPercent);
   draft.sourceInvoiceTotal = Number(summary.distributorInvoiceTotal || 0);
   draft.solarCreditDiscount = Math.max(0, Number(solarDiscount) || 0);
   draft.adjustmentPercent = 0;

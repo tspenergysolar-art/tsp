@@ -53,6 +53,7 @@ test("preenche somente campos selecionados e mantém fator padrão", () => {
     currentReading: 0,
     saleTariff: 0.918954,
     demandCharge: 208.76,
+    proportionalPercent: 20,
     sourceInvoiceTotal: 0,
     solarCreditDiscount: 0,
     adjustmentPercent: 0,
@@ -116,6 +117,7 @@ test("novo DANF3E extrai operações, sinais, consumo total e IP-CIP", () => {
     515.06,
   );
   assert.equal(draft.demandCharge, 208.76);
+  assert.equal(draft.proportionalPercent, 20);
   assert.equal(draft.sourceInvoiceTotal, 1572.85);
 });
 
