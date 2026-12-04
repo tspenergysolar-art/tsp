@@ -13,6 +13,16 @@ import {
 
 const field = (fields, key) => fields.find((item) => item.key === key);
 
+test("identifica a UC junto do titular mesmo com a próxima leitura na linha seguinte", () => {
+  const fields = extractCpflFieldsFromPages([
+    "19/11/2026 21/10/2026 29\nCLIENTE EXEMPLO 3.342.024.035-10\nPróxima leitura 22/12/2026\nSaldo em Energia da Instalação: Convencional 0,000 kWh",
+  ]);
+  assert.equal(field(fields, "installationNumber").value, "3.342.024.035-10");
+  const client = { id: "c1", installationNumber: "334202403510" };
+  assert.equal(findClientForCpfl(fields, [client]), client);
+  assert.equal(findClientForCpfl(fields, [{ ...client, installationNumber: "182862003512" }]), null);
+});
+
 test("prioriza a referência do quadro CPFL e preenche as três datas de leitura", () => {
   const fields = extractCpflFieldsFromPages([
     "31/10/2026 30/09/2026 31\nPróxima Leitura 30/11/2026\nOUT/2026 04/12/2026 R$ 1.599,74",

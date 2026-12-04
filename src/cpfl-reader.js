@@ -328,7 +328,7 @@ export function extractCpflFieldsFromPages(rawPages) {
     field(
       "installationNumber",
       first(pages, [
-        /(?:N[ÚU]MERO DA INSTALA[ÇC][ÃA]O|INSTALA[ÇC][ÃA]O|UNIDADE CONSUMIDORA|UC)\s*[:\-]?\s*([A-Z0-9.-]{4,30})/i,
+        /\b(?:N[ÚU]MERO DA (?:INSTALA[ÇC][ÃA]O|UC)|INSTALA[ÇC][ÃA]O|UNIDADE CONSUMIDORA|UC)\s*[:\-]?\s*((?=[A-Z0-9.-]*\d)[A-Z0-9.-]{4,30})/i,
       ]),
     ),
   );
@@ -672,7 +672,7 @@ export function extractCpflFieldsFromPages(rawPages) {
   }
   const newUc = first(
     pages,
-    [/^(\d{1,3}(?:\.\d{3}){3}-\d{2})\s+Pr[óo]xima Leitura\b/im],
+    [/^(?:[A-ZÀ-Ú][A-ZÀ-Ú .'-]*[ \t]+)?(\d{1,3}(?:\.\d{3}){3}-\d{2})\s+Pr[óo]xima Leitura\b/im],
     clean,
   );
   replace("installationNumber", newUc, "identified", true);
