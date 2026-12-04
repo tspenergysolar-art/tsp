@@ -966,6 +966,21 @@ const linesFromItems = (items) => {
     )
     .join("\n");
 };
+export async function readPdfTextItems(page) {
+  // Some Safari versions support getReader() but cannot iterate ReadableStream.
+  const reader = page.streamTextContent().getReader();
+  const items = [];
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return items;
+      for (const item of value.items) items.push(item);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export async function readCpflPdf(file, onProgress = () => {}) {
   if (
     !file ||
@@ -993,9 +1008,8 @@ export async function readCpflPdf(file, onProgress = () => {}) {
         `Lendo texto da página ${index} de ${pdf.numPages}…`,
         10 + (index / pdf.numPages) * 35,
       );
-      const page = await pdf.getPage(index),
-        content = await page.getTextContent();
-      pages.push(linesFromItems(content.items));
+      const page = await pdf.getPage(index);
+      pages.push(linesFromItems(await readPdfTextItems(page)));
       page.cleanup();
     }
     let method = "Texto do PDF";

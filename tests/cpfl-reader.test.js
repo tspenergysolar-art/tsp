@@ -7,9 +7,26 @@ import {
   findClientForCpfl,
   calculateCpflCharge,
   findDuplicateCpfl,
+  readPdfTextItems,
 } from "../src/cpfl-reader.js";
 
 const field = (fields, key) => fields.find((item) => item.key === key);
+
+test("lê todos os blocos de texto sem iterador assíncrono no stream", async () => {
+  const items = [{ str: "CPFL" }, { str: "SET/2026" }];
+  const stream = new ReadableStream({
+    start(controller) {
+      for (const item of items) controller.enqueue({ items: [item] });
+      controller.close();
+    },
+  });
+  Object.defineProperty(stream, Symbol.asyncIterator, { value: undefined });
+  assert.deepEqual(
+    await readPdfTextItems({ streamTextContent: () => stream }),
+    items,
+  );
+  assert.equal(stream.locked, false);
+});
 
 test("extrai campos principais de uma conta CPFL digital sem confundir energia injetada", () => {
   const fields = extractCpflFieldsFromPages([
