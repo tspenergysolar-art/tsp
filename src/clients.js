@@ -109,17 +109,51 @@ export async function mountClients(container, company) {
 }
 function renderList(container, clients, company) {
   container.innerHTML = `<div class="page-heading"><div><span class="eyebrow">CADASTRO E CONSULTA</span><h1>Clientes</h1><p>${clients.length} cliente${clients.length === 1 ? "" : "s"} cadastrado${clients.length === 1 ? "" : "s"}.</p></div><button class="button primary" id="new-client">${icon("users")} Novo cliente</button></div><section class="filter-bar"><label class="search-field">${icon("search")}<input id="client-search" placeholder="Pesquisar nome, CPF/CNPJ, instalação ou telefone" autocomplete="off"></label><select id="client-status" aria-label="Filtrar situação"><option value="">Todos</option><option value="active">Ativos</option><option value="inactive">Inativos</option></select></section><div id="client-list"></div>`;
+  const list = container.querySelector("#client-list");
+  const search = container.querySelector("#client-search");
+  const statusFilter = container.querySelector("#client-status");
+  const saving = new Set();
+  const toggleStatus = async (client, button) => {
+    if (saving.has(client.id)) return;
+    const activate = client.status !== "active";
+    const action = activate ? "Ativar" : "Inativar";
+    if (!confirm(`${action} o cliente ${client.name}?`)) return;
+
+    const status = activate ? "active" : "inactive";
+    saving.add(client.id);
+    button.disabled = true;
+    button.textContent = "Salvando…";
+    const openButton = button.closest("tr").querySelector("[data-client]");
+    openButton.disabled = true;
+    try {
+      await saveClient(
+        normalizeClient({ ...client, status }),
+        client.revision || 0,
+        client.id,
+      );
+      client.status = status;
+      client.revision = (client.revision || 0) + 1;
+      toast(activate ? "Cliente ativado." : "Cliente inativado.");
+    } catch (error) {
+      toast(error.message || "Não foi possível alterar a situação.");
+    } finally {
+      saving.delete(client.id);
+      if (container.contains(list)) {
+        const restoreFocus = document.activeElement === button ||
+          document.activeElement === document.body;
+        draw();
+        if (restoreFocus) {
+          const updatedButton = [...list.querySelectorAll("[data-client-status]")]
+            .find((control) => control.dataset.clientStatus === client.id);
+          (updatedButton || statusFilter).focus();
+        }
+      }
+    }
+  };
   const draw = () => {
-    const term = document
-      .querySelector("#client-search")
-      .value.trim()
-      .toLocaleLowerCase("pt-BR")
-      .replace(/\D/g, "");
-    const raw = document
-      .querySelector("#client-search")
-      .value.trim()
-      .toLocaleLowerCase("pt-BR");
-    const status = document.querySelector("#client-status").value;
+    const raw = search.value.trim().toLocaleLowerCase("pt-BR");
+    const term = raw.replace(/\D/g, "");
+    const status = statusFilter.value;
     const filtered = clients.filter(
       (c) =>
         (!status || c.status === status) &&
@@ -134,10 +168,19 @@ function renderList(container, clients, company) {
               String(v || "").includes(term),
             ))),
     );
-    document.querySelector("#client-list").innerHTML = filtered.length
-      ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Cliente</th><th>CPF/CNPJ</th><th>Instalação</th><th>Contato</th><th>Situação</th><th></th></tr></thead><tbody>${filtered.map((c) => `<tr><td><strong>${e(c.name)}</strong><small>${e(c.email || "Sem e-mail")}</small></td><td>${e(c.taxId || "—")}</td><td>${e(c.installationNumber)}</td><td>${e(c.phone || c.whatsapp || "—")}</td><td><span class="status-badge ${c.status}">${c.status === "active" ? "Ativo" : "Inativo"}</span></td><td><button class="text-button" data-client="${e(c.id)}">Abrir</button></td></tr>`).join("")}</tbody></table></div>`
+    list.innerHTML = filtered.length
+      ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Cliente</th><th>CPF/CNPJ</th><th>Instalação</th><th>Contato</th><th>Situação</th><th></th></tr></thead><tbody>${filtered.map((c) => {
+          const active = c.status === "active";
+          const action = active ? "Inativar" : "Ativar";
+          const disabled = saving.has(c.id) ? "disabled" : "";
+          return `<tr><td><strong>${e(c.name)}</strong><small>${e(c.email || "Sem e-mail")}</small></td><td>${e(c.taxId || "—")}</td><td>${e(c.installationNumber)}</td><td>${e(c.phone || c.whatsapp || "—")}</td><td><button type="button" class="status-badge client-status-toggle ${active ? "active" : "inactive"}" data-client-status="${e(c.id)}" aria-label="${active ? "Ativo" : "Inativo"}. ${action} ${e(c.name)}" title="${action} cliente" ${disabled}>${disabled ? "Salvando…" : active ? "Ativo" : "Inativo"}</button></td><td><button class="text-button" data-client="${e(c.id)}" ${disabled}>Abrir</button></td></tr>`;
+        }).join("")}</tbody></table></div>`
       : '<div class="empty-state"><h2>Nenhum cliente encontrado</h2><p>Revise os filtros ou cadastre um novo cliente.</p></div>';
-    document.querySelectorAll("[data-client]").forEach(
+    list.querySelectorAll("[data-client-status]").forEach((button) => {
+      button.onclick = () =>
+        toggleStatus(clients.find((c) => c.id === button.dataset.clientStatus), button);
+    });
+    list.querySelectorAll("[data-client]").forEach(
       (button) =>
         (button.onclick = () =>
           renderClient(
@@ -150,8 +193,8 @@ function renderList(container, clients, company) {
   };
   document.querySelector("#new-client").onclick = () =>
     renderClient(container, null, clients, company);
-  document.querySelector("#client-search").oninput = draw;
-  document.querySelector("#client-status").onchange = draw;
+  search.oninput = draw;
+  statusFilter.onchange = draw;
   draw();
 }
 async function renderClient(container, client, clients, company) {
