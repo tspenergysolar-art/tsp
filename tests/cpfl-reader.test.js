@@ -12,6 +12,18 @@ import {
 
 const field = (fields, key) => fields.find((item) => item.key === key);
 
+test("prioriza a referência do quadro CPFL e preenche as três datas de leitura", () => {
+  const fields = extractCpflFieldsFromPages([
+    "31/10/2026 30/09/2026 31\nPróxima Leitura 30/11/2026\nOUT/2026 04/12/2026 R$ 1.599,74",
+    "Referência: 04/2012",
+  ]);
+  const draft = cpflFieldsToDraft(fields);
+  assert.equal(draft.reference, "2026-10");
+  assert.equal(draft.previousReadDate, "2026-09-30");
+  assert.equal(draft.currentReadDate, "2026-10-31");
+  assert.equal(draft.nextReadDate, "2026-11-30");
+});
+
 test("lê todos os blocos de texto sem iterador assíncrono no stream", async () => {
   const items = [{ str: "CPFL" }, { str: "SET/2026" }];
   const stream = new ReadableStream({

@@ -132,13 +132,13 @@ test("total manual é identificado e snapshot limita histórico a seis meses", (
   assert.equal(invoice.companyVersionId, "company-version");
   assert.equal(invoice.client.name, "Cliente");
 });
-test("usa tarifa fixa e cobra 20% da distribuição e da demanda", () => {
+test("reproduz o cálculo da fatura editada com três grupos e duas linhas zeradas", () => {
   const monthly = {
     ...consumption,
     saleTariff: 0.918954,
     demandCharge: 208.76,
     sourceInvoiceTotal: 1572.85,
-    solarCreditDiscount: 1026.46,
+    solarCreditDiscount: 985.2,
     adjustmentPercent: 20,
     publicLighting: 20.42,
     operations: [
@@ -170,7 +170,7 @@ test("usa tarifa fixa e cobra 20% da distribuição e da demanda", () => {
         unit: "kWh",
         quantity: 0,
         value: 115.96,
-        selected: true,
+        selected: false,
       },
       {
         description: "Uso Sist Distr Geração [kW] SET/26",
@@ -182,7 +182,7 @@ test("usa tarifa fixa e cobra 20% da distribuição e da demanda", () => {
       {
         description: "Consumo Reativo Exc Ponta SET/26",
         unit: "kWh",
-        quantity: 48,
+        quantity: 48.0073,
         value: 17.65,
         selected: true,
       },
@@ -191,7 +191,7 @@ test("usa tarifa fixa e cobra 20% da distribuição e da demanda", () => {
         unit: "kWh",
         quantity: 634.3086,
         value: 233.16,
-        selected: true,
+        selected: false,
       },
       {
         description: "Demanda [kW] - TUSD SET/26",
@@ -210,10 +210,10 @@ test("usa tarifa fixa e cobra 20% da distribuição e da demanda", () => {
     ],
   };
   const result = calculateInvoice(monthly, client, emptyBillingSettings());
-  assert.equal(result.operationBase, 4513.85);
+  assert.equal(result.operationBase, 4345.5);
   assert.equal(result.adjustmentPercent, 0);
-  assert.equal(result.adjustmentValue, -1026.46);
-  assert.equal(result.total, 3507.81);
+  assert.equal(result.adjustmentValue, -985.2);
+  assert.equal(result.total, 3380.72);
   assert.equal(result.items[0].code, "CONSUMO_PONTA");
   assert.equal(result.items[0].description, "Consumo Ponta + Fora Ponta [kWh]");
   assert.equal(result.items[0].quantity, 5159.3546);
@@ -222,42 +222,27 @@ test("usa tarifa fixa e cobra 20% da distribuição e da demanda", () => {
   const distribution = result.items.find(
     (item) => item.code === "SIST_DISTR_GERACAO",
   );
-  assert.equal(distribution.value, 65.34);
-  assert.match(distribution.description, /proporcional 20%/i);
+  assert.equal(distribution.value, 0);
   const demand = result.items.find((item) => item.code === "DEMANDA");
-  assert.equal(demand.value, 103.01);
-  assert.match(demand.description, /proporcional 20%/i);
+  assert.equal(demand.value, 0);
+  assert.deepEqual(result.items.slice(1, 3).map((item) => [item.code, item.value]), [
+    ["BANDEIRA", 123.19],
+    ["REATIVO", 250.81],
+  ]);
+  assert.equal(result.items[2].quantity, 682.3159);
   assert.equal(
     result.items.find((item) => item.code === "DESCONTO_TSP").value,
-    -1026.46,
+    -985.2,
   );
   assert.equal(
     result.items.find((item) => item.code === "SUBTOTAL").value,
-    3487.39,
+    3360.30,
   );
   assert.equal(result.items.at(-1).value, 20.42);
   assert.equal(result.items.at(-1).affectsTotal, true);
   assert.equal(result.sourceInvoiceTotal, 1572.85);
   assert.equal(result.sourceSubtotal, 1552.43);
   assert.equal(result.formulaVersion, 6);
-  const changedShare = calculateInvoice(
-    { ...monthly, adjustmentPercent: 35 },
-    client,
-    emptyBillingSettings(),
-  );
-  assert.equal(
-    changedShare.items.find((item) => item.code === "SIST_DISTR_GERACAO")
-      .value,
-    114.34,
-  );
-  assert.equal(
-    changedShare.items.find((item) => item.code === "DEMANDA").value,
-    180.27,
-  );
-  assert.match(
-    changedShare.items.find((item) => item.code === "DEMANDA").description,
-    /proporcional 35%/i,
-  );
 });
 test("desconto em reais não transforma o total em valor negativo", () => {
   const monthly = {

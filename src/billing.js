@@ -48,19 +48,16 @@ export function calculateInvoice(consumption, client, settings, override = "") {
     const saleTariff = Number(
         consumption.saleTariff || client.saleTariffDefault || 0.918954,
       ),
-      proportionalPercent = Number(
-        consumption.proportionalPercent ?? consumption.adjustmentPercent,
-      ) || DEFAULT_PROPORTIONAL_PERCENT,
       classify = (description) =>
         /^Consumo Ponta\b.*TUSD/i.test(description)
           ? "CONSUMO_PONTA"
           : /^Consumo Fora Ponta\b.*TUSD/i.test(description)
             ? "CONSUMO_FORA_PONTA"
-          : /^Adicional Band/i.test(description)
+            : /^(?:Adicional Band|Bandeira\b)/i.test(description)
             ? "BANDEIRA"
             : /^Uso Sist Distr Gera/i.test(description)
               ? "SIST_DISTR_GERACAO"
-              : /^Consumo Reativo Exc (?:Ponta|Fora Ponta)/i.test(description)
+              : /^Consumo Reativo (?:Exc\.?\s+)?(?:Fora\s*Ponta|FPonta|Ponta)\b/i.test(description)
                 ? "REATIVO"
                 : /^Demanda \[kW\]/i.test(description)
                   ? "DEMANDA"
@@ -97,45 +94,56 @@ export function calculateInvoice(consumption, client, settings, override = "") {
           classify(String(item.description)),
         ),
       );
-    if (
-      !Number.isFinite(proportionalPercent) ||
-      proportionalPercent < 0 ||
-      proportionalPercent > 100
-    )
-      throw new Error("O percentual proporcional deve ficar entre 0% e 100%.");
-    const proportionalShare = proportionalPercent / 100,
-      proportionalLabel = String(round(proportionalPercent, 2)).replace(
-        ".",
-        ",",
+    const groups = [
+      ["BANDEIRA", "Bandeira Ponta + Fora Ponta"],
+      ["REATIVO", "Consumo Reativo Ponta + Fora Ponta"],
+    ];
+    const grouped = groups.flatMap(([code, description]) => {
+      const sources = allOperations.filter(
+        (item) => classify(String(item.description)) === code,
       );
+      if (!sources.some((item) => item.selected === true)) return [];
+      const commonTariff = (key) => {
+        const tariff = Number(sources[0][key] || 0);
+        return sources.every((item) => Number(item[key] || 0) === tariff)
+          ? tariff
+          : 0;
+      };
+      return [{
+        code,
+        description,
+        unit: sources[0].unit || "kWh",
+        quantity: round(sources.reduce((sum, item) => sum + Number(item.quantity || 0), 0), 4),
+        aneelTariff: commonTariff("aneelTariff"),
+        taxedTariff: commonTariff("taxedTariff"),
+        value: round(sources.reduce((sum, item) => sum + Number(item.value || 0), 0)),
+      }];
+    });
+    const zeroCharges = [
+      { code: "SIST_DISTR_GERACAO", description: "Uso Sist. Distr. Geração", unit: "kW", value: 0 },
+      { code: "DEMANDA", description: "Demanda", unit: "kW", value: 0 },
+    ];
     const operations = selectedOperations
       .filter(
         (item) =>
-          !["CONSUMO_PONTA", "CONSUMO_FORA_PONTA"].includes(
-            classify(String(item.description)),
-          ),
+          !classify(String(item.description)),
       )
       .map((item, index) => {
         const description = String(item.description).trim(),
-          code = classify(description) || `CPFL_OP_${index + 1}`,
-          quantity = Number(item.quantity || 0),
-          proportional = ["SIST_DISTR_GERACAO", "DEMANDA"].includes(code);
+          code = `CPFL_OP_${index + 1}`,
+          quantity = Number(item.quantity || 0);
         return {
           code,
-          description: proportional
-            ? `${description} (proporcional ${proportionalLabel}%)`
-            : description,
+          description,
           quantity,
           unit: String(item.unit || ""),
           aneelTariff: Number(item.aneelTariff || 0),
           taxedTariff: Number(item.taxedTariff || 0),
           rate: Number(item.taxedTariff || 0),
-          value:
-            proportional
-              ? round(Number(item.value || 0) * proportionalShare)
-              : round(item.value),
+          value: round(item.value),
         };
       });
+    operations.unshift(...grouped, ...zeroCharges);
     if (energyVisible && consumptionSources.length)
       operations.unshift({
         code: "CONSUMO_PONTA",
@@ -147,7 +155,7 @@ export function calculateInvoice(consumption, client, settings, override = "") {
         rate: saleTariff,
         value: consumptionAdjusted,
       });
-    if (!operations.length)
+    if (!selectedOperations.length)
       throw new Error("Selecione pelo menos uma operação da conta CPFL.");
     const operationBase = round(
         operations.reduce((sum, item) => sum + Number(item.value || 0), 0),

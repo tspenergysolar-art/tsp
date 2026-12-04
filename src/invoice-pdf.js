@@ -461,7 +461,7 @@ export async function createInvoicePdf(invoice, company) {
       .filter(
         (item) =>
           Math.abs(Number(item.value) || 0) > 0.0001 ||
-          ["SUBTOTAL", "IP_CIP"].includes(item.code),
+          ["SUBTOTAL", "IP_CIP", "SIST_DISTR_GERACAO", "DEMANDA"].includes(item.code),
       ),
     layout = operationTableLayout(items.length),
     { rowHeight } = layout;

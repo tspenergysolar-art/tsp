@@ -654,7 +654,7 @@ export function extractCpflFieldsFromPages(rawPages) {
     const match = summary.value.match(
       /([A-Z]{3}\/20\d{2})\s+(\d{1,2}\/\d{1,2}\/\d{4})\s+R\$\s*([\d.,]+)/i,
     );
-    replace("reference", { value: reference(match?.[1]), page: summary.page });
+    replace("reference", { value: reference(match?.[1]), page: summary.page }, "identified", true);
     replace("dueDate", { value: isoDate(match?.[2]), page: summary.page });
     replace("totalAmount", { value: brNumber(match?.[3]), page: summary.page });
   }

@@ -455,14 +455,7 @@ function renderCpflReview(
     defaultDiscount = Number(chosenClient?.solarDiscountDefault) || 0,
     operations = result.operations || [],
     cip = Number(result.summary?.publicLighting || 0);
-  host.innerHTML = `<div class="cpfl-review-head"><div><span class="eyebrow">REVISÃO OBRIGATÓRIA</span><h3>Confira os dados encontrados</h3><p>${e(result.fileName)} · ${e(result.method)} · o PDF foi usado somente para preencher os dados e descartado após a leitura</p></div><span class="status-badge">PDF descartado</span></div><div class="notice ${mismatchedClient ? "error" : matched ? "success" : "warning"}">${mismatchedClient ? `A instalação do PDF parece pertencer a <strong>${e(matched.name)}</strong>, mas o cliente travado é <strong>${e(chosenClient.name)}</strong>. Cancele a leitura e troque o cliente antes de continuar.` : matched ? `Cliente confirmado pelo número da UC: <strong>${e(chosenClient.name)}</strong>.` : `Não foi possível confirmar automaticamente a UC. Confira se a conta pertence a <strong>${e(chosenClient.name)}</strong>.`}</div><div class="cpfl-field-groups"><fieldset><legend>Dados do mês</legend>${fields.map((item) => `<label class="cpfl-field-row ${item.status}"><input type="checkbox" data-cpfl-check="${e(item.key)}" ${item.value ? "checked" : ""} ${item.value ? "" : "disabled"}><span><b>${e(item.label)}</b><small>${item.value ? "Identificado" : "Não identificado"}${item.unit ? ` · ${e(item.unit)}` : ""}</small></span><input type="text" data-cpfl-value="${e(item.key)}" value="${e(item.value)}" placeholder="Não identificado" ${item.value ? "" : "disabled"}></label>`).join("")}</fieldset></div><div class="cpfl-operation-review"><div class="history-title"><div><h3>Operações usadas na fatura TSP</h3><p class="muted">Consumo Ponta e Fora Ponta são somados para formar uma única quantidade. Marque as demais operações que devem entrar na cobrança.</p></div></div>${operations.length ? `<div class="table-wrap"><table><thead><tr><th>Usar</th><th>Descrição da operação</th><th>Unid. med.</th><th>Quant. faturada</th><th>Tarifa ANEEL</th><th>Tarifa usada</th><th>Valor original CPFL</th></tr></thead><tbody>${operations.map((item, index) => `<tr><td><input type="checkbox" data-cpfl-operation-check="${index}" ${item.selected ? "checked" : ""}></td><td>${e(item.description)}</td><td>${e(item.unit)}</td><td>${number(item.quantity, 4)}</td><td>${number(item.aneelTariff, 8)}</td><td>${number(item.taxedTariff, 8)}</td><td><input class="cpfl-operation-value" type="number" step="0.01" data-cpfl-operation-value="${index}" value="${e(item.value)}"></td></tr>`).join("")}</tbody></table></div>` : '<div class="notice warning">A tabela de operações não foi identificada. Confira se este é o PDF completo da CPFL.</div>'}</div><div class="cpfl-apply"><div class="cpfl-locked-client"><span>Cliente travado para este lançamento</span><strong>${e(chosenClient.name)}</strong><small>Instalação ${e(chosenClient.installationNumber)}</small><input id="cpfl-client" type="hidden" value="${e(selectedId)}"></div><label class="field">Tarifa TSP do Consumo Ponta + Fora Ponta (R$/kWh)<input id="cpfl-sale-tariff" type="number" min="0" step="0.000001" value="${e(defaultTariff)}"></label><label class="field">Desconto TSP Solar (R$)<input id="cpfl-solar-discount" type="number" min="0" step="0.01" value="0"></label><label class="field">Custeio IP-CIP (R$)<input id="cpfl-cip" type="number" min="0" step="0.01" value="${e(cip)}"></label><div id="cpfl-estimate" class="cpfl-estimate"></div></div><div class="notice info">A cobrança soma os kWh de Consumo Ponta e Fora Ponta, aplica a tarifa TSP, soma as operações marcadas e a demanda manual, abate os descontos e acrescenta a IP-CIP no final.</div><div class="form-actions"><button type="button" class="button secondary" id="cpfl-cancel">Cancelar leitura</button><button type="button" class="button primary" id="cpfl-apply" ${mismatchedClient ? "disabled" : ""}>${mismatchedClient ? "Troque o cliente para continuar" : "Usar dados conferidos"}</button></div>`;
-  host
-    .querySelector("#cpfl-sale-tariff")
-    .closest("label")
-    .insertAdjacentHTML(
-      "afterend",
-      `<label class="field sale-tariff-field"><span>Percentual proporcional — Uso do sistema + Demanda <b>%</b></span><input id="cpfl-proportional-percent" type="number" min="0" max="100" step="0.01" value="${DEFAULT_PROPORTIONAL_PERCENT}"><small>Aplicado separadamente sobre o valor original de cada item da CPFL.</small></label>`,
-    );
+  host.innerHTML = `<div class="cpfl-review-head"><div><span class="eyebrow">REVISÃO OBRIGATÓRIA</span><h3>Confira os dados encontrados</h3><p>${e(result.fileName)} · ${e(result.method)} · o PDF foi usado somente para preencher os dados e descartado após a leitura</p></div><span class="status-badge">PDF descartado</span></div><div class="notice ${mismatchedClient ? "error" : matched ? "success" : "warning"}">${mismatchedClient ? `A instalação do PDF parece pertencer a <strong>${e(matched.name)}</strong>, mas o cliente travado é <strong>${e(chosenClient.name)}</strong>. Cancele a leitura e troque o cliente antes de continuar.` : matched ? `Cliente confirmado pelo número da UC: <strong>${e(chosenClient.name)}</strong>.` : `Não foi possível confirmar automaticamente a UC. Confira se a conta pertence a <strong>${e(chosenClient.name)}</strong>.`}</div><div class="cpfl-field-groups"><fieldset><legend>Dados do mês</legend>${fields.map((item) => `<label class="cpfl-field-row ${item.status}"><input type="checkbox" data-cpfl-check="${e(item.key)}" ${item.value ? "checked" : ""} ${item.value ? "" : "disabled"}><span><b>${e(item.label)}</b><small>${item.value ? "Identificado" : "Não identificado"}${item.unit ? ` · ${e(item.unit)}` : ""}</small></span><input type="text" data-cpfl-value="${e(item.key)}" value="${e(item.value)}" placeholder="Não identificado" ${item.value ? "" : "disabled"}></label>`).join("")}</fieldset></div><div class="cpfl-operation-review"><div class="history-title"><div><h3>Operações usadas na fatura TSP</h3><p class="muted">Consumo, bandeira e reativo são agrupados por tipo. Marque pelo menos uma linha do grupo para incluir os dois horários.</p></div></div>${operations.length ? `<div class="table-wrap"><table><thead><tr><th>Usar</th><th>Descrição da operação</th><th>Unid. med.</th><th>Quant. faturada</th><th>Tarifa ANEEL</th><th>Tarifa usada</th><th>Valor original CPFL</th></tr></thead><tbody>${operations.map((item, index) => `<tr><td><input type="checkbox" data-cpfl-operation-check="${index}" ${item.selected ? "checked" : ""}></td><td>${e(item.description)}</td><td>${e(item.unit)}</td><td>${number(item.quantity, 4)}</td><td>${number(item.aneelTariff, 8)}</td><td>${number(item.taxedTariff, 8)}</td><td><input class="cpfl-operation-value" type="number" step="0.01" data-cpfl-operation-value="${index}" value="${e(item.value)}"></td></tr>`).join("")}</tbody></table></div>` : '<div class="notice warning">A tabela de operações não foi identificada. Confira se este é o PDF completo da CPFL.</div>'}</div><div class="cpfl-apply"><div class="cpfl-locked-client"><span>Cliente travado para este lançamento</span><strong>${e(chosenClient.name)}</strong><small>Instalação ${e(chosenClient.installationNumber)}</small><input id="cpfl-client" type="hidden" value="${e(selectedId)}"></div><label class="field">Tarifa TSP do Consumo Ponta + Fora Ponta (R$/kWh)<input id="cpfl-sale-tariff" type="number" min="0" step="0.000001" value="${e(defaultTariff)}"></label><label class="field">Desconto TSP Solar (R$)<input id="cpfl-solar-discount" type="number" min="0" step="0.01" value="0"></label><label class="field">Custeio IP-CIP (R$)<input id="cpfl-cip" type="number" min="0" step="0.01" value="${e(cip)}"></label><div id="cpfl-estimate" class="cpfl-estimate"></div></div><div class="notice info">Uso do sistema e Demanda aparecem com R$ 0,00 na fatura TSP.</div><div class="form-actions"><button type="button" class="button secondary" id="cpfl-cancel">Cancelar leitura</button><button type="button" class="button primary" id="cpfl-apply" ${mismatchedClient ? "disabled" : ""}>${mismatchedClient ? "Troque o cliente para continuar" : "Usar dados conferidos"}</button></div>`;
   host.querySelector("#cpfl-solar-discount").value = defaultDiscount;
   const sync = () => {
     for (const item of fields) {
@@ -480,19 +473,20 @@ function renderCpflReview(
           0,
       );
     });
-    const proportionalPercent = Number(
-        host.querySelector("#cpfl-proportional-percent").value,
-      ),
-      tariff = Number(host.querySelector("#cpfl-sale-tariff").value || 0),
+    const tariff = Number(host.querySelector("#cpfl-sale-tariff").value || 0),
       discount = Number(host.querySelector("#cpfl-solar-discount").value || 0),
       fullTotal = Number(result.summary?.distributorInvoiceTotal || 0),
       lighting = Number(host.querySelector("#cpfl-cip").value || 0);
+    if (!operations.some((item) => item.selected)) {
+      host.querySelector("#cpfl-estimate").textContent =
+        "Marque uma operação para conferir o total.";
+      return;
+    }
     const preview = calculateInvoice(
         {
           operations,
           saleTariff: tariff,
           demandCharge: defaultDemand,
-          proportionalPercent,
           solarCreditDiscount: discount,
           sourceInvoiceTotal: fullTotal,
           publicLighting: lighting,
@@ -509,11 +503,11 @@ function renderCpflReview(
       ),
       demand = preview.items.find((item) => item.code === "DEMANDA");
     host.querySelector("#cpfl-estimate").innerHTML =
-      `<span>Total previsto</span><strong>${money(preview.total)}</strong><small>${number(energy?.quantity || 0, 4)} kWh × R$ ${number(tariff, 6)} · Uso do sistema (${number(proportionalPercent, 2)}%): ${money(distribution?.value || 0)} · Demanda (${number(proportionalPercent, 2)}%): ${money(demand?.value || 0)} · desconto ${money(discount)} · IP-CIP ${money(lighting)}</small>`;
+      `<span>Total previsto</span><strong>${money(preview.total)}</strong><small>${number(energy?.quantity || 0, 4)} kWh × R$ ${number(tariff, 6)} · Uso do sistema: ${money(distribution?.value || 0)} · Demanda: ${money(demand?.value || 0)} · desconto ${money(discount)} · IP-CIP ${money(lighting)}</small>`;
   };
   host
     .querySelectorAll(
-      "[data-cpfl-value],[data-cpfl-check],[data-cpfl-operation-check],[data-cpfl-operation-value],#cpfl-sale-tariff,#cpfl-proportional-percent,#cpfl-solar-discount,#cpfl-cip",
+      "[data-cpfl-value],[data-cpfl-check],[data-cpfl-operation-check],[data-cpfl-operation-value],#cpfl-sale-tariff,#cpfl-solar-discount,#cpfl-cip",
     )
     .forEach((control) => control.addEventListener("input", sync));
   sync();
@@ -529,7 +523,6 @@ function renderCpflReview(
       defaultDemand,
       Number(host.querySelector("#cpfl-solar-discount").value || 0),
       Number(host.querySelector("#cpfl-cip").value || 0),
-      Number(host.querySelector("#cpfl-proportional-percent").value),
     );
   };
 }
@@ -557,6 +550,14 @@ function bindCpflReader(container, clients, selected, records, billing) {
       meter.value = 100;
       percent.textContent = "100%";
       label.textContent = "Leitura concluída";
+      const matched = findClientForCpfl(result.fields, clients);
+      if (matched?.id === selected.id) {
+        const form = container.querySelector("#consumption-form");
+        for (const field of result.fields) {
+          if (["reference", "previousReadDate", "currentReadDate", "nextReadDate"].includes(field.key) && field.value)
+            form.elements[field.key].value = field.value;
+        }
+      }
       renderCpflReview(
         review,
         result,
@@ -570,7 +571,6 @@ function bindCpflReader(container, clients, selected, records, billing) {
           demandCharge,
           solarDiscount,
           publicLighting,
-          proportionalPercent,
         ) => {
           const draft = cpflFieldsToDraft(
               data.fields,
@@ -579,7 +579,6 @@ function bindCpflReader(container, clients, selected, records, billing) {
               demandCharge,
               solarDiscount,
               { ...data.summary, publicLighting },
-              proportionalPercent,
             ),
             allRecords =
               clientId === selected?.id
@@ -664,14 +663,14 @@ async function renderConsumption(
     ...(editing || {}),
     ...(draft || {}),
   };
-  container.innerHTML = `<div class="page-heading"><div><span class="eyebrow">CADASTRO MENSAL</span><h1>Cadastro mensal</h1><p>Escolha o cliente, leia a conta CPFL, confira as operações e salve o consumo do mês.</p></div></div>${clients.length ? `${consumptionClientGateMarkup(clients, selected)}${selected ? `${cpflReaderMarkup()}<section class="form-section"><div class="section-heading"><span class="section-number">03</span><div><h2>Consumo e cobrança</h2><p>Somamos os kWh de Consumo Ponta e Fora Ponta, aplicamos a tarifa TSP e acrescentamos as operações marcadas.</p></div></div>${draft ? '<div class="notice success">Os dados selecionados na leitura foram preenchidos. Nada foi salvo ainda.</div>' : ""}<form id="consumption-form"><input name="clientId" type="hidden" value="${e(selected.id)}"><input name="previousReading" type="hidden" value="0"><input name="currentReading" type="hidden" value="0"><input name="multiplier" type="hidden" value="1"><input name="injectedEnergy" type="hidden" value="0"><input name="saleTariff" type="hidden" value="0"><input name="tusdConsumption" type="hidden" value="0"><input name="teConsumption" type="hidden" value="0"><input name="solarCreditDiscount" type="hidden" value="0"><input name="tariffFlag" type="hidden" value="0"><input name="taxes" type="hidden" value="0"><input name="otherCharges" type="hidden" value="0"><div class="form-grid">${input("reference", "Mês de referência", value.reference, "month", "required")}${input("previousReadDate", "Data da leitura anterior", value.previousReadDate, "date", "required")}${input("currentReadDate", "Data da leitura atual", value.currentReadDate, "date", "required")}${input("nextReadDate", "Data da próxima leitura", value.nextReadDate, "date", "required")}${input("measuredConsumption", "Consumo total para o histórico (kWh)", value.measuredConsumption, "number", 'min="0" step="0.0001" required')}${input("sourceInvoiceTotal", "Total informado na conta CPFL (R$)", value.sourceInvoiceTotal, "number", 'min="0" step="0.01" required')}<div class="field sale-tariff-field"><span>Tarifa TSP do Consumo Ponta + Fora Ponta <b>R$/kWh</b></span><input name="saleTariff" aria-label="Tarifa TSP" type="number" min="0" step="0.000001" value="${e(value.saleTariff)}" required><small id="sale-tariff-help">Multiplicada pela soma dos kWh de Consumo Ponta e Fora Ponta.</small><button type="button" class="button sale-tariff-save" id="save-default-tariff" data-online>${icon("check")} Salvar como tarifa padrão</button></div><div class="field sale-tariff-field"><span>Demanda fixa rateada <b>R$</b></span><input name="demandCharge" aria-label="Demanda fixa" type="number" min="0" step="0.01" value="${e(value.demandCharge)}" required><small id="demand-charge-help">Valor calculado manualmente pelo cliente e somado à cobrança.</small><button type="button" class="button sale-tariff-save" id="save-default-demand" data-online>${icon("check")} Salvar como demanda padrão</button></div><div class="field sale-tariff-field"><span>Desconto TSP Solar <b>R$</b></span><input name="solarCreditDiscount" aria-label="Desconto TSP Solar" type="number" min="0" step="0.01" value="${e(value.solarCreditDiscount)}" required><small id="solar-discount-help">Valor manual em reais abatido antes da IP-CIP.</small><button type="button" class="button sale-tariff-save" id="save-default-discount" data-online>${icon("check")} Salvar como desconto padrão</button></div>${input("publicLighting", "Custeio IP-CIP (R$)", value.publicLighting, "number", 'min="0" step="0.01" required')}${input("dueDate", "Data de vencimento", value.dueDate, "date", "required")}${area("notes", "Observações", value.notes)}</div><section class="monthly-operations"><div class="history-title"><div><h2>Operações usadas na cobrança</h2><p class="muted">Consumo Fora Ponta entra junto do Consumo Ponta na quantidade de energia. Marque as demais operações que devem ser somadas.</p></div><button type="button" class="button secondary small-button" id="add-operation">Adicionar operação</button></div>${operationRowsMarkup(value.operations)}</section><div id="calculation-info" class="calculation-box"></div>${editing ? '<div class="notice warning">Você está corrigindo um lançamento existente. Confira os valores antes de salvar.</div>' : ""}<div id="consumption-error" class="notice error" hidden></div><div class="form-actions">${editing ? '<button type="button" id="cancel-edit-consumption" class="button secondary">Cancelar correção</button>' : ""}<button type="submit" class="button primary" data-online>${icon("check")} ${editing ? "Salvar correção" : "Salvar lançamento"}</button></div></form></section><section class="history-section"><div><h2>Lançamentos de ${e(selected.name)}</h2><p class="muted">Consumo, conta CPFL de origem, desconto e IP-CIP registrados em cada mês.</p></div>${records.length ? `<div class="table-wrap"><table><thead><tr><th>Referência</th><th>Consumo</th><th>Conta CPFL</th><th>IP-CIP</th><th>Operações usadas</th><th></th></tr></thead><tbody>${records.map((c) => `<tr><td><strong>${month(c.reference)}</strong><small>${date(c.currentReadDate)}</small></td><td>${number(c.measuredConsumption)} kWh</td><td>${c.sourceInvoiceTotal > 0 ? money(c.sourceInvoiceTotal) : "—"}</td><td>${money(c.publicLighting)}</td><td>${Array.isArray(c.operations) ? c.operations.filter((item) => item.selected).length : 0} selecionadas</td><td><div class="row-actions"><button class="text-button" data-consumption="${e(c.id)}">Corrigir</button><button class="text-button danger-text" data-delete-consumption="${e(c.id)}">Excluir</button></div></td></tr>`).join("")}</tbody></table></div>` : '<div class="empty-state compact"><p>Nenhum consumo lançado para este cliente.</p></div>'}</section>` : ""}` : '<div class="empty-state"><h2>Cadastre um cliente ativo primeiro</h2><p>O lançamento mensal depende de uma unidade consumidora ativa.</p></div>'}`;
+  container.innerHTML = `<div class="page-heading"><div><span class="eyebrow">CADASTRO MENSAL</span><h1>Cadastro mensal</h1><p>Escolha o cliente, leia a conta CPFL, confira as operações e salve o consumo do mês.</p></div></div>${clients.length ? `${consumptionClientGateMarkup(clients, selected)}${selected ? `${cpflReaderMarkup()}<section class="form-section"><div class="section-heading"><span class="section-number">03</span><div><h2>Consumo e cobrança</h2><p>A fatura agrupa consumo, bandeira e reativo. Uso do sistema e Demanda ficam zerados.</p></div></div>${draft ? '<div class="notice success">Os dados selecionados na leitura foram preenchidos. Nada foi salvo ainda.</div>' : ""}<form id="consumption-form"><input name="clientId" type="hidden" value="${e(selected.id)}"><input name="previousReading" type="hidden" value="0"><input name="currentReading" type="hidden" value="0"><input name="multiplier" type="hidden" value="1"><input name="injectedEnergy" type="hidden" value="0"><input name="saleTariff" type="hidden" value="0"><input name="tusdConsumption" type="hidden" value="0"><input name="teConsumption" type="hidden" value="0"><input name="solarCreditDiscount" type="hidden" value="0"><input name="tariffFlag" type="hidden" value="0"><input name="taxes" type="hidden" value="0"><input name="otherCharges" type="hidden" value="0"><div class="form-grid">${input("reference", "Mês de referência", value.reference, "month", "required")}${input("previousReadDate", "Data da leitura anterior", value.previousReadDate, "date", "required")}${input("currentReadDate", "Data da leitura atual", value.currentReadDate, "date", "required")}${input("nextReadDate", "Data da próxima leitura", value.nextReadDate, "date", "required")}${input("measuredConsumption", "Consumo total para o histórico (kWh)", value.measuredConsumption, "number", 'min="0" step="0.0001" required')}${input("sourceInvoiceTotal", "Total informado na conta CPFL (R$)", value.sourceInvoiceTotal, "number", 'min="0" step="0.01" required')}<div class="field sale-tariff-field"><span>Tarifa TSP do Consumo Ponta + Fora Ponta <b>R$/kWh</b></span><input name="saleTariff" aria-label="Tarifa TSP" type="number" min="0" step="0.000001" value="${e(value.saleTariff)}" required><small id="sale-tariff-help">Multiplicada pela soma dos kWh de Consumo Ponta e Fora Ponta.</small><button type="button" class="button sale-tariff-save" id="save-default-tariff" data-online>${icon("check")} Salvar como tarifa padrão</button></div><div class="field sale-tariff-field"><span>Demanda fixa rateada <b>R$</b></span><input name="demandCharge" aria-label="Demanda fixa" type="number" min="0" step="0.01" value="${e(value.demandCharge)}" required><small id="demand-charge-help">Valor calculado manualmente pelo cliente e somado à cobrança.</small><button type="button" class="button sale-tariff-save" id="save-default-demand" data-online>${icon("check")} Salvar como demanda padrão</button></div><div class="field sale-tariff-field"><span>Desconto TSP Solar <b>R$</b></span><input name="solarCreditDiscount" aria-label="Desconto TSP Solar" type="number" min="0" step="0.01" value="${e(value.solarCreditDiscount)}" required><small id="solar-discount-help">Valor manual em reais abatido antes da IP-CIP.</small><button type="button" class="button sale-tariff-save" id="save-default-discount" data-online>${icon("check")} Salvar como desconto padrão</button></div>${input("publicLighting", "Custeio IP-CIP (R$)", value.publicLighting, "number", 'min="0" step="0.01" required')}${input("dueDate", "Data de vencimento", value.dueDate, "date", "required")}${area("notes", "Observações", value.notes)}</div><section class="monthly-operations"><div class="history-title"><div><h2>Operações usadas na cobrança</h2><p class="muted">Marque pelo menos uma linha de consumo, bandeira ou reativo para incluir os dois horários do grupo.</p></div><button type="button" class="button secondary small-button" id="add-operation">Adicionar operação</button></div>${operationRowsMarkup(value.operations)}</section><div id="calculation-info" class="calculation-box"></div>${editing ? '<div class="notice warning">Você está corrigindo um lançamento existente. Confira os valores antes de salvar.</div>' : ""}<div id="consumption-error" class="notice error" hidden></div><div class="form-actions">${editing ? '<button type="button" id="cancel-edit-consumption" class="button secondary">Cancelar correção</button>' : ""}<button type="submit" class="button primary" data-online>${icon("check")} ${editing ? "Salvar correção" : "Salvar lançamento"}</button></div></form></section><section class="history-section"><div><h2>Lançamentos de ${e(selected.name)}</h2><p class="muted">Consumo, conta CPFL de origem, desconto e IP-CIP registrados em cada mês.</p></div>${records.length ? `<div class="table-wrap"><table><thead><tr><th>Referência</th><th>Consumo</th><th>Conta CPFL</th><th>IP-CIP</th><th>Operações usadas</th><th></th></tr></thead><tbody>${records.map((c) => `<tr><td><strong>${month(c.reference)}</strong><small>${date(c.currentReadDate)}</small></td><td>${number(c.measuredConsumption)} kWh</td><td>${c.sourceInvoiceTotal > 0 ? money(c.sourceInvoiceTotal) : "—"}</td><td>${money(c.publicLighting)}</td><td>${Array.isArray(c.operations) ? c.operations.filter((item) => item.selected).length : 0} selecionadas</td><td><div class="row-actions"><button class="text-button" data-consumption="${e(c.id)}">Corrigir</button><button class="text-button danger-text" data-delete-consumption="${e(c.id)}">Excluir</button></div></td></tr>`).join("")}</tbody></table></div>` : '<div class="empty-state compact"><p>Nenhum consumo lançado para este cliente.</p></div>'}</section>` : ""}` : '<div class="empty-state"><h2>Cadastre um cliente ativo primeiro</h2><p>O lançamento mensal depende de uma unidade consumidora ativa.</p></div>'}`;
   const demandField = container
     .querySelector('[name="demandCharge"]')
     ?.closest(".sale-tariff-field");
   if (demandField) {
     demandField.insertAdjacentHTML(
       "afterend",
-      `<input name="demandCharge" type="hidden" value="${e(value.demandCharge)}"><div class="field sale-tariff-field proportional-share-field"><span>Percentual proporcional — Uso do sistema + Demanda <b>%</b></span><input name="adjustmentPercent" aria-label="Percentual proporcional" type="number" min="0.01" max="100" step="0.01" value="${e(value.adjustmentPercent || DEFAULT_PROPORTIONAL_PERCENT)}" required><small>Aplicado separadamente sobre o valor original de cada item da CPFL.</small></div>`,
+      `<input name="demandCharge" type="hidden" value="${e(value.demandCharge)}"><input name="adjustmentPercent" type="hidden" value="${DEFAULT_PROPORTIONAL_PERCENT}">`,
     );
     demandField.remove();
   }
@@ -700,7 +699,6 @@ async function renderConsumption(
   const calc = () => {
       const tariff = Number(form.elements.saleTariff.value || 0),
         demand = Number(form.elements.demandCharge.value || 0),
-        proportionalPercent = Number(form.elements.adjustmentPercent.value),
         discount = Number(form.elements.solarCreditDiscount.value || 0),
         operations = readOperationRows(container),
         sourceTotal = Number(form.elements.sourceInvoiceTotal.value || 0),
@@ -715,7 +713,6 @@ async function renderConsumption(
             operations,
             saleTariff: tariff,
             demandCharge: demand,
-            adjustmentPercent: proportionalPercent,
             solarCreditDiscount: discount,
             sourceInvoiceTotal: sourceTotal,
             publicLighting,
@@ -735,7 +732,7 @@ async function renderConsumption(
           Number(distributionItem?.value || 0) -
           Number(demandItem?.value || 0);
       container.querySelector("#calculation-info").innerHTML =
-        `Energia: <strong>${number(energy?.quantity || 0, 4)} kWh × R$ ${number(tariff, 6)} = ${money(energy?.value || 0)}</strong><span class="sale-estimate">Uso do sistema (${number(proportionalPercent, 2)}%): <strong>${money(distributionItem?.value || 0)}</strong> · Demanda (${number(proportionalPercent, 2)}%): <strong>${money(demandItem?.value || 0)}</strong> · Outras operações: <strong>${money(otherCharges)}</strong> · Desconto: <strong>− ${money(discount)}</strong> · IP-CIP: <strong>${money(publicLighting)}</strong> · Total previsto: <strong>${money(preview.total)}</strong></span>`;
+        `Energia: <strong>${number(energy?.quantity || 0, 4)} kWh × R$ ${number(tariff, 6)} = ${money(energy?.value || 0)}</strong><span class="sale-estimate">Uso do sistema: <strong>${money(distributionItem?.value || 0)}</strong> · Demanda: <strong>${money(demandItem?.value || 0)}</strong> · Outras operações: <strong>${money(otherCharges)}</strong> · Desconto: <strong>− ${money(discount)}</strong> · IP-CIP: <strong>${money(publicLighting)}</strong> · Total previsto: <strong>${money(preview.total)}</strong></span>`;
     };
   const bindOperationControls = () => {
     container
@@ -757,7 +754,6 @@ async function renderConsumption(
     "solarCreditDiscount",
     "sourceInvoiceTotal",
     "publicLighting",
-    "adjustmentPercent",
   ].forEach((name) =>
     form.elements[name].addEventListener("input", calc),
   );
