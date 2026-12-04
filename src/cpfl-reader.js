@@ -196,7 +196,7 @@ const first = (pages, patterns, transform = clean) => {
 };
 
 const defaultOperationPatterns = [
-  /^Consumo Ponta\b.*TUSD/i,
+  /^Consumo (?:Fora\s+)?Ponta\b.*\bTUSD\b/i,
   /^Adicional Band(?:eira)?\s+\S+\s+(?:Ponta|FPonta)\b/i,
   /^Uso Sist Distr Gera[çc][ãa]o\b/i,
   /^Consumo Reativo Exc (?:Ponta|Fora Ponta)\b/i,
