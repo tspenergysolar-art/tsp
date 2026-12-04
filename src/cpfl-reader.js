@@ -206,7 +206,7 @@ const operationSelected = (description) =>
   defaultOperationPatterns.some((pattern) => pattern.test(description));
 const operationLine = /^(.+?\b[A-Z]{3}\/\d{2,4})\s+(kWh|kW)\s+(.+)$/i;
 const operationStarts =
-  /^(?:Consumo Ponta|Consumo Fora Ponta|Cons Ponta|Cons FPonta|Adicional Band|Uso Sist Distr|Consumo Reativo|Demanda \[kW\]|Energia Atv|Energ Atv|Cred Adc Band)/i;
+  /^(?:Consumo Ponta|Consumo Fora Ponta|Consumo Uso Sistema\b|Consumo\s*-\s*TE\b|Cons Ponta|Cons FPonta|Adicional Band|Uso Sist Distr|Consumo Reativo|Demanda \[kW\]|Energia Atv|Energ Atv|Cred Adc Band)/i;
 export function extractCpflOperationsFromPages(rawPages) {
   const lines = rawPages
       .flatMap((page) =>
@@ -235,8 +235,6 @@ export function extractCpflOperationsFromPages(rawPages) {
       value = flag ? values[0] : values[3];
     if (!Number.isFinite(value)) continue;
     const selected = operationSelected(description),
-      isConsumption = /^Consumo Ponta\b.*TUSD/i.test(description),
-      isDemand = /^Demanda \[kW\]/i.test(description),
       finalQuantity = Number.isFinite(quantity) ? quantity : 0;
     operations.push({
       description,
@@ -260,17 +258,20 @@ export function extractCpflOperationsFromPages(rawPages) {
       publicLighting: Number(
         brNumber(
           pageOne.match(
-            /^Contribui[çc][ãa]o Custeio IP-CIP[^\n]*?([\d.,-]+)\s*$/im,
+            /^Contribui[çc][ãa]o Custeio IP-CIP[^\n]*?\b[A-Z]{3}\/\d{2,4}[ \t]+(?:R\$[ \t]*)?([\d.,-]+)/im,
           )?.[1],
         ) || 0,
       ),
       distributorInvoiceTotal: Number(
-        brNumber(pageOne.match(/^Total a Pagar\s+([\d.,-]+)/im)?.[1]) || 0,
+        brNumber(
+          pageOne.match(/^Total a Pagar[ \t]+([\d.,-]+)/im)?.[1] ??
+          pageOne.match(/^\s*[A-Z]{3}\/20\d{2}[ \t]+\d{1,2}\/\d{1,2}\/20\d{2}[ \t]+R\$[ \t]*([\d.,-]+)/im)?.[1],
+        ) || 0,
       ),
     };
   const billed = operations
     .filter((item) =>
-      /^Consumo (?:Ponta|Fora Ponta).*TUSD/i.test(item.description),
+      /^Consumo (?:Ponta|Fora Ponta|Uso Sistema)\b.*\bTUSD\b/i.test(item.description),
     )
     .reduce((sum, item) => sum + item.quantity, 0);
   return {

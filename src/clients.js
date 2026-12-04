@@ -526,7 +526,9 @@ function renderCpflReview(
       lighting = Number(host.querySelector("#cpfl-cip").value || 0);
     if (!operations.some((item) => item.selected)) {
       host.querySelector("#cpfl-estimate").textContent =
-        "Marque uma operação para conferir o total.";
+        operations.some((item) => /^Consumo Uso Sistema\b/i.test(item.description))
+          ? "Conta convencional. Confira os valores importados e marque as operações que vão entrar na cobrança TSP."
+          : "Marque uma operação para conferir o total.";
       return;
     }
     const preview = calculateInvoice(

@@ -13,6 +13,24 @@ import {
 
 const field = (fields, key) => fields.find((item) => item.key === key);
 
+test("importa os valores de conta convencional sem dobrar os kWh de TUSD e TE", () => {
+  const pages = [`NOV/2026 23/12/2026 R$ 2.636,31
+Consumo Uso Sistema [KWh]-TUSD NOV/26 kWh 2.511,0000 0,44925000 0,58645958 1.472,60
+Consumo - TE NOV/26 kWh 2.511,0000 0,29020000 0,37882916 951,24
+Total Distribuidora 2.623,96
+Contribuição Custeio IP-CIP NOV/26 12,35 ABR 26 lllllllllllll 2900 30`];
+  const { operations, summary, measuredConsumption } = extractCpflOperationsFromPages(pages);
+  assert.deepEqual(operations.map((item) => [item.quantity, item.value, item.selected]), [
+    [2511, 1472.6, false],
+    [2511, 951.24, false],
+  ]);
+  assert.equal(measuredConsumption, 2511);
+  const draft = cpflFieldsToDraft(extractCpflFieldsFromPages(pages), operations, undefined, undefined, 0, summary);
+  assert.equal(draft.sourceInvoiceTotal, 2636.31);
+  assert.equal(draft.publicLighting, 12.35);
+  assert.equal(draft.reference, "2026-11");
+});
+
 test("identifica a UC junto do titular mesmo com a próxima leitura na linha seguinte", () => {
   const fields = extractCpflFieldsFromPages([
     "19/11/2026 21/10/2026 29\nCLIENTE EXEMPLO 3.342.024.035-10\nPróxima leitura 22/12/2026\nSaldo em Energia da Instalação: Convencional 0,000 kWh",
